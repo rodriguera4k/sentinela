@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light dark;
+  --fundo: light-dark(#f5f5fa, #12121c);
+  --cartao: light-dark(#fff, #1c1c2a);
+  --texto: light-dark(#1e1b3a, #ecebf7);
+  --suave: light-dark(#5f5c78, #a3a0bd);
+  --linha: light-dark(#e1e0ec, #303044);
+  --marca: light-dark(#4338ca, #a5b4fc);
+  --sobre-marca: light-dark(#fff, #1e1b4b);
+  --baixa: light-dark(#0369a1, #7dd3fc);
+  --media: light-dark(#a16207, #fde047);
+  --alta: light-dark(#c2410c, #fdba74);
+  --critica: light-dark(#be123c, #fda4af);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.5 system-ui, 'Segoe UI', sans-serif; }
+h1, h2, h3, p { margin: 0; }
+h2 { font-size: 22px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--linha); background: var(--cartao); border-radius: 8px; padding: 6px 12px; }
+button:hover { border-color: var(--marca); }
+button:disabled { opacity: .5; cursor: default; }
+button.principal { background: var(--marca); border-color: var(--marca); color: var(--sobre-marca); font-weight: 600; }
+button.texto { background: none; border: 0; padding: 4px 6px; color: var(--marca); }
+button.perigo { color: var(--critica); }
+:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
+input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 8px; background: var(--fundo); }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--suave); }
+.painel { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; }
+.suave { color: var(--suave); }
+.erro { color: var(--critica); }
+.titulo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.selo { font-size: 12px; font-weight: 700; color: var(--cor); border: 1px solid var(--cor); border-radius: 6px; padding: 0 7px; white-space: nowrap; }
+.sev-baixa { --cor: var(--baixa); }
+.sev-media { --cor: var(--media); }
+.sev-alta { --cor: var(--alta); }
+.sev-critica { --cor: var(--critica); }

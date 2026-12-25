@@ -1,0 +1,74 @@
+<div class="titulo">
+  <div>
+    <h2>Regras</h2>
+    <p class="suave">Definem quem é avisado e depois de quanto tempo. Quando várias combinam, vale a mais específica.</p>
+  </div>
+  @if (!editando()) {
+    <button type="button" class="principal" (click)="abrir('nova')">Nova regra</button>
+  }
+</div>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+@if (editando(); as alvo) {
+  <form class="painel" [formGroup]="form" (ngSubmit)="salvar()">
+    <h3>{{ alvo === 'nova' ? 'Nova regra' : 'Editar regra' }}</h3>
+    <label>
+      Nome
+      <input formControlName="nome" />
+      @if (invalido('nome')) { <span class="erro">Dê um nome à regra.</span> }
+    </label>
+    <label>
+      Recurso (* vale por qualquer texto)
+      <input formControlName="recurso" placeholder="api-*" />
+      @if (invalido('recurso')) { <span class="erro">Informe o recurso ou use *.</span> }
+    </label>
+    <label>
+      Problema contém (opcional)
+      <input formControlName="tituloContem" />
+    </label>
+    <label>
+      Severidade mínima
+      <select formControlName="severidadeMinima">
+        @for (s of severidades; track s.valor) { <option [value]="s.valor">{{ s.nome }}</option> }
+      </select>
+    </label>
+    <label>
+      Avisar depois de (minutos)
+      <input type="number" formControlName="esperaMin" min="0" max="1440" />
+      @if (invalido('esperaMin')) { <span class="erro">Use um valor de 0 a 1440.</span> }
+    </label>
+    <label>
+      E-mails, separados por vírgula
+      <input formControlName="destinatarios" />
+      @if (invalido('destinatarios')) { <span class="erro">Informe ao menos um e-mail válido.</span> }
+    </label>
+    <div class="acoes">
+      <button type="button" (click)="editando.set(null)">Cancelar</button>
+      <button class="principal">Salvar</button>
+    </div>
+  </form>
+}
+
+@for (r of regras(); track r.id) {
+  <article class="painel sev-{{ r.severidadeMinima }}">
+    <div>
+      <strong>{{ r.nome }}</strong> <span class="selo">{{ nomeSeveridade(r.severidadeMinima) }} ou mais</span>
+      <p>
+        <code>{{ r.recurso }}</code>
+        @if (r.tituloContem) { com “{{ r.tituloContem }}” no problema }
+      </p>
+      <p class="suave">Avisa {{ r.destinatarios.join(', ') }} depois de {{ r.esperaMin }} min</p>
+    </div>
+    <div class="botoes">
+      <button type="button" class="texto" (click)="abrir(r)">Editar</button>
+      <button type="button" class="texto perigo" (click)="remover(r)">Remover</button>
+    </div>
+  </article>
+} @empty {
+  @if (regras()) {
+    <p class="suave">Nenhuma regra ainda. Sem regra, os alertas aparecem no quadro, mas ninguém é avisado.</p>
+  }
+}

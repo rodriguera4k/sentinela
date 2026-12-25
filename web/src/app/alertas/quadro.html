@@ -1,0 +1,83 @@
+<div class="titulo">
+  <h2>Alertas</h2>
+  @if (simulador()) {
+    <button type="button" (click)="simular()">Gerar alertas de exemplo</button>
+  }
+</div>
+
+<div class="filtros">
+  <label>
+    Buscar
+    <input type="search" placeholder="Recurso ou problema" [value]="busca()" (input)="busca.set(campo.value)" #campo />
+  </label>
+  <label>
+    Severidade
+    <select #sev (change)="severidade.set($any(sev.value))">
+      <option value="">Todas</option>
+      @for (s of severidades; track s.valor) {
+        <option [value]="s.valor">{{ s.nome }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Seu nome
+    <input maxlength="80" placeholder="Usado ao assumir um alerta" [value]="nome()" (input)="definirNome(quem.value)" #quem />
+  </label>
+</div>
+
+@if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+}
+
+<div class="quadro">
+  @for (coluna of colunas(); track coluna.status) {
+    <section [attr.aria-label]="coluna.nome">
+      <h3>{{ coluna.nome }} <span>{{ coluna.itens.length }}</span></h3>
+      @for (a of coluna.itens; track a.id) {
+        <article class="painel sev-{{ a.severidade }}">
+          <div class="linha">
+            <strong>{{ a.recurso }}</strong>
+            <span class="selo">{{ nomeSeveridade(a.severidade) }}</span>
+          </div>
+          <p>{{ a.titulo }}</p>
+          <p class="suave detalhe">
+            @if (a.status === 'resolvido') {
+              Durou {{ duracao(a.resolvidoEm! - a.abertoEm) }}
+            } @else {
+              Há {{ duracao(agora() - a.abertoEm) }}
+            }
+            @if (a.ocorrencias > 1) {
+              · {{ a.ocorrencias }} ocorrências
+            }
+            @if (a.responsavel) {
+              · {{ a.responsavel }}
+            }
+          </p>
+          @if (a.status === 'aberto') {
+            <p class="detalhe prazo" [class.avisado]="a.escalonadoEm">{{ prazo(a) }}</p>
+          }
+          @if (a.status !== 'resolvido') {
+            <div class="acoes">
+              @if (a.status === 'aberto') {
+                <button
+                  type="button"
+                  class="principal"
+                  [disabled]="!nome().trim()"
+                  [title]="nome().trim() ? '' : 'Preencha seu nome para assumir'"
+                  (click)="assumir(a)"
+                >
+                  Assumir
+                </button>
+              }
+              <button type="button" (click)="resolver(a)">Resolver</button>
+            </div>
+          }
+        </article>
+      } @empty {
+        @if (carregado()) {
+          <p class="suave vazio">{{ coluna.vazio }}</p>
+        }
+      }
+    </section>
+  }
+</div>
